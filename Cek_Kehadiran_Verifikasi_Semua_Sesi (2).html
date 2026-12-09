@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cek Kehadiran, Kode Akses Soal &amp; Verifikasi — Semua Sesi</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --bg-page: #f4f7fb;
+      --card-bg: #ffffff;
+      --primary: #143d66;
+      --primary-hover: #0e2c4a;
+      --primary-soft: #eef5fc;
+      --accent-green: #1d9a55;
+      --accent-green-hover: #167e45;
+      --accent-amber: #b4690e;
+      --amber-soft: #fff7e8;
+      --code-bg: #f0f5fa;
+      --code-border: #c5d9ee;
+      --text-main: #18222f;
+      --text-muted: #5b6b7d;
+      --border: #dde5ef;
+      --row-hover: #f9fbfe;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      padding: 28px 20px 56px;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px 28px;
+      box-shadow: 0 8px 24px rgba(20, 61, 102, 0.05);
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.015em;
+    }
+
+    .page-subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Session Tabs */
+    .session-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text-main);
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* Summary Pills */
+    .stats-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .stat-pill {
+      background: var(--primary-soft);
+      border: 1px solid #c9ddf2;
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 9px;
+    }
+
+    .stat-pill.done {
+      background: #eaf8f0;
+      border-color: #bce7cf;
+      color: var(--accent-green-hover);
+    }
+
+    /* Filter & Action Bar */
+    .controls-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex: 1;
+      min-width: 280px;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 240px;
+      max-width: 360px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text-main);
+      background: #ffffff;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(20, 61, 102, 0.1);
+    }
+
+    .select-filter {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      background: #ffffff;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .select-filter:focus {
+      border-color: var(--primary);
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 10px 15px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #eef2f6;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-wa {
+      background: var(--accent-green);
+      color: #ffffff;
+      padding: 7px 12px;
+      font-size: 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .btn-wa:hover {
+      background: var(--accent-green-hover);
+    }
+
+    /* Table */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    thead th {
+      background: #f5f8fc;
+      color: var(--primary);
+      font-weight: 700;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1.5px solid var(--border);
+      white-space: nowrap;
+    }
+
+    thead th.center {
+      text-align: center;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #edf2f7;
+      transition: background-color 0.12s ease;
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background-color: var(--row-hover);
+    }
+
+    tbody tr.verified-row {
+      background-color: #f4fbf7;
+    }
+
+    tbody td {
+      padding: 12px 14px;
+      vertical-align: middle;
+    }
+
+    td.center {
+      text-align: center;
+    }
+
+    .nama-bold {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .email-text {
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .wa-text {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .kec-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #edf2f7;
+      color: #2d3e50;
+      white-space: nowrap;
+    }
+
+    .sesi-text {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+      min-width: 96px;
+    }
+
+    .code-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 7px;
+      padding: 4px 8px;
+      white-space: nowrap;
+    }
+
+    .code-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 0.03em;
+    }
+
+    .btn-copy-code {
+      border: 1px solid #b8cfe6;
+      background: #ffffff;
+      color: var(--primary);
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .btn-copy-code:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .status-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      user-select: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .status-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent-green);
+      cursor: pointer;
+    }
+
+    .badge-status {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .badge-belum {
+      background: var(--amber-soft);
+      color: var(--accent-amber);
+    }
+
+    .badge-selesai {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--primary);
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="page-header">
+        <div>
+          <h1 id="mainTitle" class="page-title">Daftar Peserta — Semua Sesi</h1>
+          <p class="page-subtitle">Klik tombol <strong>Kirim WA</strong> untuk menghubungi peserta langsung, salin <strong>Kode Akses Soal</strong>, centang status verifikasi/kehadiran, atau salin seluruh alamat email.</p>
+        </div>
+      </div>
+
+      <div class="session-tabs" id="sessionTabs">
+        <button class="tab-btn active" data-sesi="ALL" onclick="selectSession('ALL')">Semua Sesi (54)</button>
+        <button class="tab-btn" data-sesi="Hari Kamis Sesi 1" onclick="selectSession('Hari Kamis Sesi 1')">Hari Kamis Sesi 1 (18)</button>
+        <button class="tab-btn" data-sesi="Hari Kamis Sesi 2" onclick="selectSession('Hari Kamis Sesi 2')">Hari Kamis Sesi 2 (18)</button>
+        <button class="tab-btn" data-sesi="Hari Jumat Sesi 1" onclick="selectSession('Hari Jumat Sesi 1')">Hari Jumat Sesi 1 (18)</button>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-pill" id="statTotal">Total: 54 Peserta</div>
+        <div class="stat-pill" id="statShown">Ditampilkan: 54</div>
+        <div class="stat-pill done" id="statDone">Selesai: 0 / 54</div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="filter-group">
+          <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="Cari nama, email, no. WA, atau kode akses..."
+            oninput="renderTable()"
+          />
+          <select id="kecFilter" class="select-filter" onchange="renderTable()">
+            <option value="ALL">Semua Kecamatan</option>
+          </select>
+          <select id="statusFilter" class="select-filter" onchange="renderTable()">
+            <option value="ALL">Semua Status</option>
+            <option value="DONE">Sudah Diverifikasi / Hadir</option>
+            <option value="PENDING">Belum</option>
+          </select>
+        </div>
+
+        <div class="action-buttons">
+          <button class="btn btn-primary" onclick="copyAllEmails()">Copy Semua Email</button>
+          <button class="btn btn-secondary" onclick="resetChecks()">Reset Centang</button>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th class="center">No</th>
+              <th>Nama Peserta</th>
+              <th>Email</th>
+              <th>No. WA</th>
+              <th>Kecamatan</th>
+              <th>Sesi</th>
+              <th>Kode Akses Soal</th>
+              <th>Status</th>
+              <th class="center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const PARTICIPANTS = [
+  {
+    "no": 1,
+    "nama": "Yohana Uba Ladopurab",
+    "email": "yohanalpurab@gmail.com",
+    "wa": "082146211742",
+    "kecamatan": "Nubatukan",
+    "sesi": "Hari Kamis Sesi 1",
+    "kode_akses": "KS1-01-1F43"
+  },
+  {
+    "no": 2,
+    "nama": "YOHANITA ANU",
+    "email": "yohanitaanu@gmail.com",
+    "wa": "082243799238",
+    "kecamatan": "Nubatukan",
+    "sesi": "Hari Kamis Sesi 1",
+    "kode_akses": "KS1-02-D9F8"
+  },
+  {
+    "no": 3,
+    "nama": "GABRIEL FILIO PRIMUS PALA",
+    "email": "primuspala@gmail.com",
+    "wa": "081241858773",
+    "kecamatan": "Nubatukan",
+    "sesi": "Hari Kamis Sesi 1",
+    "kode_akses": "KS1-03-E3A1"
+  },
+  {
+    "no": 4,
+    "nama": "Yuliana Gelala",
+    "email": "yulyilaleyn@gmail.com",
+    "wa": "081339620887",
+    "kecamatan": "Nubatukan",
+    "sesi": "Hari Kamis Sesi 1",
+    "kode_akses": "KS1-04-4B3E"
+  },
+  {
+    "no": 5,
+    "nama": "Paulista Kornelia Kotan",
+    "email": "rentykotan00@gmail.com",
+    "wa": "082237164691",
+    "kecamatan": "Nubatukan",
+    "sesi": "Hari Kamis Sesi 1",
+    "kode_akses": "KS1-05-C313"
+  },
+  {
+    "no": 6,
+    "nama": "Maria Yohanista Beka Wutun",
+    "email": "mariayohanista654@gmail.com",
+    "wa": "081219372148",
+    "kecamatan": "Atadei",
+    "sesi": "Hari Kamis Sesi 1",
+    "kode_akses": "KS1-06-4D43"
+  },
+  {
+    "no": 7,
+    "nama": "Gaudrikus Yoseph Latan Ujan",
+    "email": "ujanhendro416@gmail.com",
+    "wa": "085394916232",
+    "kecamatan": "Atadei",
+    "sesi": "Hari Kamis Sesi 1",
+    "kode_akses": "KS1-07-B861"
+  },
+  {
+    "no": 8,
+    "nama": "Damianus Halan lelangona",
+    "email": "damianuslelaona1996@gmail.com",
+    "wa": "081237202250",
+    "kecamatan": "Ile Ape",
+    "sesi": "Hari Kamis Sesi 1",
+    "kode_akses": "KS1-08-1CBE"
+  },
+  {
+    "no": 9,
+    "nama": "HERMINA OSE LANGOBELEN",
+    "email": "herminaose02@gmail.com",
+    "wa": "082252227542",
+    "kecamatan": "Ile Ape",
+    "sesi": "Hari Kamis Sesi 1",
+    "kode_akses": "KS1-09-2FAF"
+  },
+  {
+    "no": 10,
+    "nama": "Damianus Deveuster Lemay",
+    "email": "nillansafitri@gmail.com",
+    "wa": "082144169986",
+    "kecamatan": "Ile Ape",
+    "sesi": "Hari Kamis Sesi 1",
+    "kode_akses": "KS1-10-DC1E"
+  },
+  {
+    "no": 11,
+    "nama": "Yasinta Anita Kewa Nilan",
+    "email": "nilananita507@gmail.com",
+    "wa": "082146498041",
+    "kecamatan": "Ile Ape",
+    "sesi": "Hari Kamis Sesi 1",
+    "kode_akses": "KS1-11-02DF"
+  },
+  {
+    "no": 12,
+    "nama": "Damiani Meilani Ose Uak",
+    "email": "ammyuaak36@gmail.com",
+    "wa": "082144276601",
+    "kecamatan": "Ile Ape",
+    "sesi": "Hari Kamis Sesi 1",
+    "kode_akses": "KS1-12-877E"
+  },
+  {
+    "no": 13,
+    "nama": "HONORATUS KOMINSKI DULI DEROZARY",
+    "email": "ardiderosari747@gmail.com",
+    "wa": "081246877191",
+    "kecamatan": "Ile Ape",
+    "sesi": "Hari Kamis Sesi 1",
+    "kode_akses": "KS1-13-61C3"
+  },
+  {
+    "no": 14,
+    "nama": "HENDRIKUS B ADO BOMAKING",
+    "email": "sanobomaking333@gmail.com",
+    "wa": "082262309454",
+    "kecamatan": "Ile Ape Timur",
+    "sesi": "Hari Kamis Sesi 1",
+    "kode_akses": "KS1-14-0CD3"
+  },
+  {
+    "no": 15,
+    "nama": "Antonius basi",
+    "email": "tobytonce728@gmail.com",
+    "wa": "081351532038",
+    "kecamatan": "Ile Ape Timur",
+    "sesi": "Hari Kamis Sesi 1",
+    "kode_akses": "KS1-15-0215"
+  },
+  {
+    "no": 16,
+    "nama": "MUHAMAD SIDIK",
+    "email": "muhamadsidik1206@gmail.com",
+    "wa": "081236526270",
+    "kecamatan": "Nagawutung",
+    "sesi": "Hari Kamis Sesi 1",
+    "kode_akses": "KS1-16-DBF2"
+  },
+  {
+    "no": 17,
+    "nama": "Murniyati",
+    "email": "murniyati1610@gmail.com",
+    "wa": "082153431163",
+    "kecamatan": "Nagawutung",
+    "sesi": "Hari Kamis Sesi 1",
+    "kode_akses": "KS1-17-8C58"
+  },
+  {
+    "no": 18,
+    "nama": "NANDA M.H. SYAHPUTRA",
+    "email": "syahputranandamh@gmail.com",
+    "wa": "081246665876",
+    "kecamatan": "Nagawutung",
+    "sesi": "Hari Kamis Sesi 1",
+    "kode_akses": "KS1-18-25E3"
+  },
+  {
+    "no": 1,
+    "nama": "Helena Santa Gabriela Hurek Making",
+    "email": "santamaking07@gmail.com",
+    "wa": "082235570211",
+    "kecamatan": "Nubatukan",
+    "sesi": "Hari Kamis Sesi 2",
+    "kode_akses": "KS2-01-A3FE"
+  },
+  {
+    "no": 2,
+    "nama": "Aida Ilmiyati Marhabani",
+    "email": "aidailmiyati13@gmail.com",
+    "wa": "087810619189",
+    "kecamatan": "Nubatukan",
+    "sesi": "Hari Kamis Sesi 2",
+    "kode_akses": "KS2-02-92F2"
+  },
+  {
+    "no": 3,
+    "nama": "ELISABETH SOSE IKA WULANDAR",
+    "email": "elisabethwulandary@gmail.com",
+    "wa": "081353412010",
+    "kecamatan": "Nubatukan",
+    "sesi": "Hari Kamis Sesi 2",
+    "kode_akses": "KS2-03-678C"
+  },
+  {
+    "no": 4,
+    "nama": "BEATA BENEDIKTA SIBA SINUOR",
+    "email": "ithasinuor@gmail.com",
+    "wa": "085231117644",
+    "kecamatan": "Nubatukan",
+    "sesi": "Hari Kamis Sesi 2",
+    "kode_akses": "KS2-04-0608"
+  },
+  {
+    "no": 5,
+    "nama": "Celestinus Sinuor",
+    "email": "celestinus.sinuor06@gmail.com",
+    "wa": "082236890672",
+    "kecamatan": "Nubatukan",
+    "sesi": "Hari Kamis Sesi 2",
+    "kode_akses": "KS2-05-2B6A"
+  },
+  {
+    "no": 6,
+    "nama": "ANDREAS JONGI REBONG",
+    "email": "ardy.rebong@gmail.com",
+    "wa": "082132460635",
+    "kecamatan": "Nubatukan",
+    "sesi": "Hari Kamis Sesi 2",
+    "kode_akses": "KS2-06-6219"
+  },
+  {
+    "no": 7,
+    "nama": "Saverius Purab",
+    "email": "saveriuspurab@gmail.com",
+    "wa": "085338608678",
+    "kecamatan": "Nubatukan",
+    "sesi": "Hari Kamis Sesi 2",
+    "kode_akses": "KS2-07-BFCF"
+  },
+  {
+    "no": 8,
+    "nama": "Mario Yohanes Aloysius Purab",
+    "email": "marioyohanespurab@gmail.com",
+    "wa": "081246182795",
+    "kecamatan": "Nubatukan",
+    "sesi": "Hari Kamis Sesi 2",
+    "kode_akses": "KS2-08-3665"
+  },
+  {
+    "no": 9,
+    "nama": "Maria Martilsa Fermeyliani Making",
+    "email": "melanmaking4@gmail.com",
+    "wa": "082266068158",
+    "kecamatan": "Nubatukan",
+    "sesi": "Hari Kamis Sesi 2",
+    "kode_akses": "KS2-09-3BB1"
+  },
+  {
+    "no": 10,
+    "nama": "Agnes Apriani Claudya Bria",
+    "email": "laddybria03@gmail.com",
+    "wa": "081353966380",
+    "kecamatan": "Nubatukan",
+    "sesi": "Hari Kamis Sesi 2",
+    "kode_akses": "KS2-10-5F9A"
+  },
+  {
+    "no": 11,
+    "nama": "Mario Valentino Siprianus Sinuor",
+    "email": "noppasinuor@gmail.com",
+    "wa": "082247788478",
+    "kecamatan": "Nubatukan",
+    "sesi": "Hari Kamis Sesi 2",
+    "kode_akses": "KS2-11-3814"
+  },
+  {
+    "no": 12,
+    "nama": "Helena Haya Lelang Wayan",
+    "email": "elenwayan01@gmail.com",
+    "wa": "081236269311",
+    "kecamatan": "Nubatukan",
+    "sesi": "Hari Kamis Sesi 2",
+    "kode_akses": "KS2-12-5C62"
+  },
+  {
+    "no": 13,
+    "nama": "MEGI HELIANAK",
+    "email": "meggihelianak@gmail.com",
+    "wa": "082214764538",
+    "kecamatan": "Nubatukan",
+    "sesi": "Hari Kamis Sesi 2",
+    "kode_akses": "KS2-13-95A7"
+  },
+  {
+    "no": 14,
+    "nama": "Mikael Fransiskus Sidu",
+    "email": "mikaelsidu@gmail.com",
+    "wa": "081325966171",
+    "kecamatan": "Nubatukan",
+    "sesi": "Hari Kamis Sesi 2",
+    "kode_akses": "KS2-14-66F1"
+  },
+  {
+    "no": 15,
+    "nama": "Maria Helena S. O. Kein",
+    "email": "keinmaria768@gmail.com",
+    "wa": "082144183415",
+    "kecamatan": "Nubatukan",
+    "sesi": "Hari Kamis Sesi 2",
+    "kode_akses": "KS2-15-6926"
+  },
+  {
+    "no": 16,
+    "nama": "Yustina Ina Jari",
+    "email": "inajarihrmkg@gmail.com",
+    "wa": "085338242248",
+    "kecamatan": "Nubatukan",
+    "sesi": "Hari Kamis Sesi 2",
+    "kode_akses": "KS2-16-0AA0"
+  },
+  {
+    "no": 17,
+    "nama": "Skolastika Helena R. Lema",
+    "email": "hellmaudjan@gmail.com",
+    "wa": "082233212233",
+    "kecamatan": "Atadei",
+    "sesi": "Hari Kamis Sesi 2",
+    "kode_akses": "KS2-17-DBA5"
+  },
+  {
+    "no": 18,
+    "nama": "Asyiyah wati apin making",
+    "email": "asyiyahwatiapinmaking@gmail.com",
+    "wa": "081359532684",
+    "kecamatan": "Ile Ape",
+    "sesi": "Hari Kamis Sesi 2",
+    "kode_akses": "KS2-18-1D73"
+  },
+  {
+    "no": 1,
+    "nama": "YUVENSIA ROSMIYANTI LETO",
+    "email": "lettorosse@gmail.com",
+    "wa": "085339259010",
+    "kecamatan": "Omesuri",
+    "sesi": "Hari Jumat Sesi 1",
+    "kode_akses": "JS1-01-D752"
+  },
+  {
+    "no": 2,
+    "nama": "Chanisia Adhelia Apriliani",
+    "email": "chanisiaadhelia@gmail.com",
+    "wa": "082236137004",
+    "kecamatan": "Nubatukan",
+    "sesi": "Hari Jumat Sesi 1",
+    "kode_akses": "JS1-02-A331"
+  },
+  {
+    "no": 3,
+    "nama": "ANASTASIA AREQ",
+    "email": "anastasiaareq8@gmail.com",
+    "wa": "082285024842",
+    "kecamatan": "Buyasuri",
+    "sesi": "Hari Jumat Sesi 1",
+    "kode_akses": "JS1-03-B029"
+  },
+  {
+    "no": 4,
+    "nama": "Agnes Isabela Derang",
+    "email": "isabellalahamukang8@gmail.com",
+    "wa": "081246261232",
+    "kecamatan": "Buyasuri",
+    "sesi": "Hari Jumat Sesi 1",
+    "kode_akses": "JS1-04-AA01"
+  },
+  {
+    "no": 5,
+    "nama": "Oktavianus Laba",
+    "email": "oktavianuslaba16@gmail.com",
+    "wa": "082236085092",
+    "kecamatan": "Buyasuri",
+    "sesi": "Hari Jumat Sesi 1",
+    "kode_akses": "JS1-05-8EE3"
+  },
+  {
+    "no": 6,
+    "nama": "Donatus Nalaq",
+    "email": "nalaqdonatus@gmail.com",
+    "wa": "082146135363",
+    "kecamatan": "Buyasuri",
+    "sesi": "Hari Jumat Sesi 1",
+    "kode_akses": "JS1-06-B5D6"
+  },
+  {
+    "no": 7,
+    "nama": "Maria Kalista Boleng",
+    "email": "mariakalistaboleng@gmail.com",
+    "wa": "082134896492",
+    "kecamatan": "Buyasuri",
+    "sesi": "Hari Jumat Sesi 1",
+    "kode_akses": "JS1-07-A396"
+  },
+  {
+    "no": 8,
+    "nama": "Muhammad Sirajudin",
+    "email": "judinmarisa@gmail.com",
+    "wa": "081229327264",
+    "kecamatan": "Omesuri",
+    "sesi": "Hari Jumat Sesi 1",
+    "kode_akses": "JS1-08-A4DF"
+  },
+  {
+    "no": 9,
+    "nama": "Fauzan Lukman",
+    "email": "lukmanfauzan171@gmail.com",
+    "wa": "82325617226",
+    "kecamatan": "Omesuri",
+    "sesi": "Hari Jumat Sesi 1",
+    "kode_akses": "JS1-09-9BAF"
+  },
+  {
+    "no": 10,
+    "nama": "Akmal Lukman",
+    "email": "akmalbatanlamadoan8@gmail.com",
+    "wa": "0851133089876",
+    "kecamatan": "Omesuri",
+    "sesi": "Hari Jumat Sesi 1",
+    "kode_akses": "JS1-10-8BE1"
+  },
+  {
+    "no": 11,
+    "nama": "Rahmatia Noreng",
+    "email": "rahmatianoreng93@gmail.com",
+    "wa": "082213773874",
+    "kecamatan": "Omesuri",
+    "sesi": "Hari Jumat Sesi 1",
+    "kode_akses": "JS1-11-674C"
+  },
+  {
+    "no": 12,
+    "nama": "RISNAWATI MAHMUD",
+    "email": "risnaamanmeker@gmail.com",
+    "wa": "081339486790",
+    "kecamatan": "Omesuri",
+    "sesi": "Hari Jumat Sesi 1",
+    "kode_akses": "JS1-12-06C0"
+  },
+  {
+    "no": 13,
+    "nama": "Emerensina Muna",
+    "email": "rensy0705@gmail.com",
+    "wa": "081226282736",
+    "kecamatan": "Omesuri",
+    "sesi": "Hari Jumat Sesi 1",
+    "kode_akses": "JS1-13-2E39"
+  },
+  {
+    "no": 14,
+    "nama": "ANGELY VITAMA AREQ",
+    "email": "anchenolowala@gmail.com",
+    "wa": "081268878715",
+    "kecamatan": "Omesuri",
+    "sesi": "Hari Jumat Sesi 1",
+    "kode_akses": "JS1-14-AD65"
+  },
+  {
+    "no": 15,
+    "nama": "Florida Maria Salvi Inaq Leumara",
+    "email": "floridadodot524@gmail.com",
+    "wa": "081237510323",
+    "kecamatan": "Omesuri",
+    "sesi": "Hari Jumat Sesi 1",
+    "kode_akses": "JS1-15-9310"
+  },
+  {
+    "no": 16,
+    "nama": "Khailia Derang",
+    "email": "khailiaderang01@gmail.com",
+    "wa": "081229886898",
+    "kecamatan": "Omesuri",
+    "sesi": "Hari Jumat Sesi 1",
+    "kode_akses": "JS1-16-768B"
+  },
+  {
+    "no": 17,
+    "nama": "Yusril Ihza Mahendra",
+    "email": "mahendrayusrilihza334@gmail.com",
+    "wa": "082297788546",
+    "kecamatan": "Omesuri",
+    "sesi": "Hari Jumat Sesi 1",
+    "kode_akses": "JS1-17-765C"
+  },
+  {
+    "no": 18,
+    "nama": "Aby Rizky Dwi Mulyono",
+    "email": "abyrizkydwimulyono@gmail.com",
+    "wa": "081356416987",
+    "kecamatan": "Wulandoni",
+    "sesi": "Hari Jumat Sesi 1",
+    "kode_akses": "JS1-18-F3EC"
+  }
+];
+    const STORAGE_KEY = "verifikasi_kehadiran_semua_sesi_v2";
+
+    let activeSession = "ALL";
+    let checkedMap = loadChecks();
+
+    function loadChecks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveChecks() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedMap));
+      } catch (e) {}
+    }
+
+    function getParticipantKey(p) {
+      return `${p.sesi}__${p.no}__${p.kode_akses}`;
+    }
+
+    function formatWaLink(waRaw, nama, sesi, kodeAkses) {
+      let digits = String(waRaw || "").replace(/[^0-9]/g, "");
+      if (digits.startsWith("0")) {
+        digits = "62" + digits.slice(1);
+      } else if (!digits.startsWith("62")) {
+        digits = "62" + digits;
+      }
+      const msg = `Halo ${nama.trim()}, ini konfirmasi jadwal & verifikasi kehadiran untuk *${sesi}*. Kode akses soal Anda: *${kodeAkses}*.`;
+      return `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
+    }
+
+    function populateKecamatanFilter() {
+      const select = document.getElementById("kecFilter");
+      const currentVal = select.value;
+      const subset = activeSession === "ALL"
+        ? PARTICIPANTS
+        : PARTICIPANTS.filter(p => p.sesi === activeSession);
+
+      const kecSet = new Set(subset.map(p => p.kecamatan.trim()));
+      const sortedKec = Array.from(kecSet).sort((a, b) => a.localeCompare(b, "id"));
+
+      select.innerHTML = `<option value="ALL">Semua Kecamatan</option>`;
+      for (const k of sortedKec) {
+        const opt = document.createElement("option");
+        opt.value = k;
+        opt.textContent = k;
+        select.appendChild(opt);
+      }
+
+      if (Array.from(select.options).some(o => o.value === currentVal)) {
+        select.value = currentVal;
+      } else {
+        select.value = "ALL";
+      }
+    }
+
+    function selectSession(sesi) {
+      activeSession = sesi;
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.sesi === sesi);
+      });
+
+      const titleEl = document.getElementById("mainTitle");
+      if (sesi === "ALL") {
+        titleEl.textContent = "Daftar Peserta — Semua Sesi";
+      } else {
+        titleEl.textContent = `Daftar Peserta — ${sesi}`;
+      }
+
+      populateKecamatanFilter();
+      renderTable();
+    }
+
+    function toggleCheck(key, isChecked) {
+      if (isChecked) {
+        checkedMap[key] = true;
+      } else {
+        delete checkedMap[key];
+      }
+      saveChecks();
+      renderTable();
+    }
+
+    function resetChecks() {
+      if (activeSession === "ALL") {
+        checkedMap = {};
+      } else {
+        PARTICIPANTS
+          .filter(p => p.sesi === activeSession)
+          .forEach(p => delete checkedMap[getParticipantKey(p)]);
+      }
+      saveChecks();
+      renderTable();
+      showToast("Centang status berhasil direset.");
+    }
+
+    function getFilteredParticipants() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const kec = document.getElementById("kecFilter").value;
+      const status = document.getElementById("statusFilter").value;
+
+      return PARTICIPANTS.filter(p => {
+        if (activeSession !== "ALL" && p.sesi !== activeSession) return false;
+        if (kec !== "ALL" && p.kecamatan.trim() !== kec) return false;
+
+        const isDone = !!checkedMap[getParticipantKey(p)];
+        if (status === "DONE" && !isDone) return false;
+        if (status === "PENDING" && isDone) return false;
+
+        if (query) {
+          const hay = `${p.nama} ${p.email} ${p.wa} ${p.kecamatan} ${p.sesi} ${p.kode_akses}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderTable() {
+      const sessionSubset = activeSession === "ALL"
+        ? PARTICIPANTS
+        : PARTICIPANTS.filter(p => p.sesi === activeSession);
+
+      const totalCount = sessionSubset.length;
+      const doneInSession = sessionSubset.filter(p => !!checkedMap[getParticipantKey(p)]).length;
+
+      const filtered = getFilteredParticipants();
+
+      document.getElementById("statTotal").textContent = `Total: ${totalCount} Peserta`;
+      document.getElementById("statShown").textContent = `Ditampilkan: ${filtered.length}`;
+      document.getElementById("statDone").textContent = `Selesai: ${doneInSession} / ${totalCount}`;
+
+      const tbody = document.getElementById("tableBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="empty-state">Tidak ada data peserta yang sesuai dengan filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((p, idx) => {
+        const key = getParticipantKey(p);
+        const isDone = !!checkedMap[key];
+        const waUrl = formatWaLink(p.wa, p.nama, p.sesi, p.kode_akses);
+        const sesiFormatted = p.sesi.replace(/ /g, "<br/>");
+
+        return `
+          <tr class="${isDone ? "verified-row" : ""}">
+            <td class="center">${activeSession === "ALL" ? idx + 1 : p.no}</td>
+            <td><div class="nama-bold">${escapeHtml(p.nama.trim())}</div></td>
+            <td><span class="email-text">${escapeHtml(p.email.trim())}</span></td>
+            <td><span class="wa-text">${escapeHtml(String(p.wa).trim())}</span></td>
+            <td><span class="kec-badge">${escapeHtml(p.kecamatan.trim())}</span></td>
+            <td><div class="sesi-text">${sesiFormatted}</div></td>
+            <td>
+              <div class="code-box">
+                <span class="code-value">${escapeHtml(p.kode_akses)}</span>
+                <button type="button" class="btn-copy-code" onclick="copySingleCode('${escapeAttr(p.kode_akses)}', '${escapeAttr(p.nama.trim())}')">Salin</button>
+              </div>
+            </td>
+            <td>
+              <label class="status-label">
+                <input
+                  type="checkbox"
+                  ${isDone ? "checked" : ""}
+                  onchange="toggleCheck('${escapeAttr(key)}', this.checked)"
+                />
+                <span class="badge-status ${isDone ? "badge-selesai" : "badge-belum"}">
+                  ${isDone ? "Selesai" : "Belum"}
+                </span>
+              </label>
+            </td>
+            <td class="center">
+              <a class="btn-wa" href="${waUrl}" target="_blank" rel="noopener noreferrer">
+                Kirim<br/>WA
+              </a>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function copyTextFallback(text, onSuccess) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onSuccess).catch(() => {
+          execCopy(text, onSuccess);
+        });
+      } else {
+        execCopy(text, onSuccess);
+      }
+    }
+
+    function execCopy(text, onSuccess) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      onSuccess();
+    }
+
+    function copySingleCode(code, nama) {
+      copyTextFallback(code, () => {
+        showToast(`Kode ${code} (${nama}) disalin!`);
+      });
+    }
+
+    function copyAllEmails() {
+      const filtered = getFilteredParticipants();
+      const emails = filtered.map(p => p.email.trim()).filter(Boolean);
+      if (emails.length === 0) {
+        showToast("Tidak ada email untuk disalin.");
+        return;
+      }
+      const joined = emails.join(", ");
+      copyTextFallback(joined, () => {
+        showToast(`${emails.length} email berhasil disalin!`);
+      });
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById("toast");
+      toast.textContent = text;
+      toast.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/'/g, "&#39;").replace(/"/g, "&quot;");
+    }
+
+    populateKecamatanFilter();
+    renderTable();
+  </script>
+</body>
+</html>
