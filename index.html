@@ -1026,7 +1026,7 @@
       } else if (!digits.startsWith("62")) {
         digits = "62" + digits;
       }
-      const msg = `Halo ${nama.trim()}, ini konfirmasi jadwal & verifikasi kehadiran untuk *${sesi}*. Kode akses soal Anda: *${kodeAkses}*.`;
+      const msg = `Halo ${nama.trim()}, ini konfirmasi jadwal & verifikasi kehadiran untuk *${sesi}*. Kode akses soal Anda: *${kodeAkses}*. Mohon jangan membalas pesan ini :)`;
       return `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
     }
 
